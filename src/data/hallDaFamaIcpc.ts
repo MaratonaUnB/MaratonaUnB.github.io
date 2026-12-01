@@ -12,9 +12,9 @@
 import type { AlunoHallDaFama } from "./pontuacaoIcpc";
 
 export const hallDaFamaIcpc: AlunoHallDaFama[] = [
-  { nome: "Lucas Cruz", latam: { prata: 1, participacoes: 3 }, brasil: { campeao: 1, campeaoRegional: 3, ouro: 1, bronze: 1, participacoes: 4 } },
-  { nome: "Wilson Guimarães", mundial: { participacoes: 1 }, latam: { prata: 1, participacoes: 2 }, brasil: { campeao: 1, campeaoRegional: 3, ouro: 1, participacoes: 3 } },
-  { nome: "Eduardo Quirino de Oliveira", mundial: { participacoes: 1 }, latam: { prata: 1, participacoes: 2 }, brasil: { campeao: 1, campeaoRegional: 3, ouro: 1, participacoes: 3 } },
+  { nome: "Lucas Cruz", latam: { prata: 1, participacoes: 3 }, brasil: { campeao: 1, campeaoRegional: 3, ouro: 1, prata: 1, bronze: 1, participacoes: 4 } },
+  { nome: "Wilson Guimarães", mundial: { participacoes: 1 }, latam: { prata: 1, participacoes: 2 }, brasil: { campeao: 1, campeaoRegional: 3, ouro: 1, prata: 1, participacoes: 3 } },
+  { nome: "Eduardo Quirino de Oliveira", mundial: { participacoes: 1 }, latam: { prata: 1, participacoes: 2 }, brasil: { campeao: 1, campeaoRegional: 3, ouro: 1, prata: 1, participacoes: 3 } },
   { nome: "José Marcos Leite", mundial: { melhorBrasileiro: 1, participacoes: 2 }, brasil: { prata: 2, participacoes: 5 } },
   { nome: "Luis Felipe Gebrim", mundial: { melhorBrasileiro: 1, participacoes: 2 }, brasil: { prata: 2, participacoes: 2 } },
   { nome: "Thiago Veras Machado", mundial: { melhorBrasileiro: 1, participacoes: 1 }, brasil: { prata: 1, participacoes: 2 } },
