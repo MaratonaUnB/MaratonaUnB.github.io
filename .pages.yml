@@ -154,7 +154,6 @@ content:
         label: Data de término
         description: Só para eventos de vários dias.
         type: date
-        default: ""
       - name: local
         label: Local
         type: string

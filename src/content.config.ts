@@ -5,6 +5,11 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { TAG_IDS } from "./data/tagsEvento";
 
+// O Pages CMS grava um campo deixado em branco como "" (ou null), não o
+// remove do arquivo. Para campos opcionais com formato (data, URL, caminho de
+// arquivo), "" tem que valer como "não preenchido", senão o build falha.
+const emBranco = (v: unknown) => (v === "" || v === null ? undefined : v);
+
 const blog = defineCollection({
   loader: glob({
     pattern: "**/*.{md,mdx}",
@@ -57,7 +62,7 @@ const eventos = defineCollection({
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
-    endDate: z.coerce.date().optional(),
+    endDate: z.preprocess(emBranco, z.coerce.date().optional()),
     local: z.string().optional(),
     // Horário de início (ex.: "8h"), exibido no card de informações da
     // página do evento (só relevante com temPagina: true).
@@ -81,19 +86,22 @@ const eventos = defineCollection({
     resultadosUrl: z.string().optional(),
     // Álbum de fotos do evento, hospedado fora do site (Google Fotos). Vira
     // a caixa "Fotos do evento" na página do evento.
-    albumUrl: z.url().optional(),
+    albumUrl: z.preprocess(emBranco, z.url().optional()),
     // Foto de capa do álbum, guardada no repositório em public/galeria/
     // (ex.: "/galeria/2026/xiv-maratona-unb-2026/albumCapa.jpg"). Sem ela, a
     // caixa usa o `cover` do evento. O build falha se o arquivo não existir, para uma
     // capa esquecida não ir ao ar como imagem quebrada. process.cwd() é a
     // pasta Codigo/, de onde o build roda (mesmo critério de heroPhotos.ts).
-    albumCapa: z
-      .string()
-      .refine((caminho) => caminho.startsWith("/") && existsSync(join(process.cwd(), "public", caminho)), {
-        message:
-          'arquivo da capa do álbum não encontrado — ele precisa estar em Codigo/public/ (ex.: albumCapa: "/galeria/2026/evento/albumCapa.jpg" → Codigo/public/galeria/2026/evento/albumCapa.jpg)',
-      })
-      .optional(),
+    albumCapa: z.preprocess(
+      emBranco,
+      z
+        .string()
+        .refine((caminho) => caminho.startsWith("/") && existsSync(join(process.cwd(), "public", caminho)), {
+          message:
+            'arquivo da capa do álbum não encontrado — ele precisa estar em Codigo/public/ (ex.: albumCapa: "/galeria/2026/evento/albumCapa.jpg" → Codigo/public/galeria/2026/evento/albumCapa.jpg)',
+        })
+        .optional(),
+    ),
     // Pílulas coloridas (UnB, ICPC, IEEE, SBC, Meninas...) na tabela e na página do evento.
     // Aceita uma só (`tag: "icpc"`) ou várias (`tag: ["unb", "icpc"]`); os
     // valores válidos e as cores ficam em src/data/tagsEvento.ts.
