@@ -14,19 +14,21 @@
     "check": "astro check",
     "typecheck": "tsc --noEmit",
     "build-preview": "npm run build && npm run preview",
-    "prepare": "husky"
+    "prepare": "husky",
+    "imagens": "node scripts/comprimir-imagens.mjs"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.9",
-    "@astrojs/rss": "^4.0.18",
-    "@astrojs/sitemap": "^3.7.3",
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
     "@iconify-json/lucide": "^1.2.111",
     "@iconify-json/tabler": "^1.2.35",
-    "@tailwindcss/vite": "^4.3.0",
-    "astro": "^6.4.4",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
     "astro-icon": "^1.1.5",
     "remark-reading-time": "^2.1.0",
-    "tailwindcss": "^4.3.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3"
   },
   "devDependencies": {
@@ -42,10 +44,8 @@
     "lint-staged": "^16.4.0",
     "prettier": "^3.8.3",
     "prettier-plugin-astro": "^0.14.1",
+    "sharp": "^0.35.6",
     "typescript-eslint": "^8.61.0"
-  },
-  "overrides": {
-    "vite": "^7"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,astro}": [
@@ -54,6 +54,9 @@
     ],
     "*.{json,md,mdx,css}": [
       "prettier --write"
+    ],
+    "public/**/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}": [
+      "node scripts/comprimir-imagens.mjs"
     ]
   }
 }

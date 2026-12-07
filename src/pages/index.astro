@@ -19,24 +19,41 @@ const ultimasNoticias = allPosts
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
   .slice(0, 3);
 
-// Todo o carrossel do hero vem daqui — toda foto em public/site/hero/ entra
+// Todo o carrossel do hero vem daqui — toda foto em src/assets/hero/ entra
 // automaticamente, não precisa editar nada além de subir o arquivo na pasta.
-const fotosHero = getHeroPhotos();
+const fotosHero = await getHeroPhotos();
 ---
 
 <BaseLayout {metadata}>
   <section id="hero" class="reveal relative flex h-[600px] items-center justify-center overflow-hidden text-center sm:h-[680px]">
     <div id="hero-carrossel" class="absolute inset-0">
       {
-        fotosHero.map((foto, i) => (
-          <img
-            src={foto}
-            alt="Estudantes competindo em laboratório de informática durante a Maratona UnB de Programação"
-            class="hero-photo absolute inset-0 h-full w-full object-cover transition-opacity duration-1000"
-            style={`opacity: ${i === 0 ? 1 : 0}`}
-            loading={i === 0 ? "eager" : "lazy"}
-          />
-        ))
+        fotosHero.map((foto, i) =>
+          // Só a primeira foto já vem com src: as outras ficam em data-* e o
+          // script abaixo carrega a sorteada e a próxima do carrossel. Sem
+          // isso o navegador baixaria todas de uma vez (estão todas
+          // empilhadas na área visível, então loading="lazy" não segura).
+          i === 0 ? (
+            <img
+              src={foto.src}
+              srcset={foto.srcset}
+              sizes="100vw"
+              alt="Estudantes competindo em laboratório de informática durante a Maratona UnB de Programação"
+              class="hero-photo absolute inset-0 h-full w-full object-cover transition-opacity duration-1000"
+              style="opacity: 1"
+              fetchpriority="high"
+            />
+          ) : (
+            <img
+              data-src={foto.src}
+              data-srcset={foto.srcset}
+              sizes="100vw"
+              alt="Estudantes competindo em laboratório de informática durante a Maratona UnB de Programação"
+              class="hero-photo absolute inset-0 h-full w-full object-cover transition-opacity duration-1000"
+              style="opacity: 0"
+            />
+          ),
+        )
       }
     </div>
     <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-black/30"></div>
@@ -62,13 +79,29 @@ const fotosHero = getHeroPhotos();
       const fotos = carrossel?.querySelectorAll<HTMLImageElement>(".hero-photo");
       if (!fotos || fotos.length <= 1) return;
 
+      // Carrega a foto (se ainda não carregou) e avisa quando ela estiver pronta.
+      const carregar = (foto: HTMLImageElement, pronta?: () => void) => {
+        if (!foto.getAttribute("src") && foto.dataset.src) {
+          if (foto.dataset.srcset) foto.srcset = foto.dataset.srcset;
+          foto.src = foto.dataset.src;
+        }
+        if (!pronta) return;
+        if (foto.complete && foto.naturalWidth > 0) pronta();
+        else foto.addEventListener("load", pronta, { once: true });
+      };
+
+      const mostrar = (indice: number) => fotos.forEach((foto, i) => (foto.style.opacity = i === indice ? "1" : "0"));
+
+      // Sorteia a foto inicial; a primeira (já carregada) fica na tela até a
+      // sorteada terminar de baixar, para não aparecer um fundo vazio.
       let atual = Math.floor(Math.random() * fotos.length);
-      fotos.forEach((foto, i) => (foto.style.opacity = i === atual ? "1" : "0"));
+      carregar(fotos[atual], () => mostrar(atual));
+      carregar(fotos[(atual + 1) % fotos.length]);
 
       heroIntervalId = setInterval(() => {
         const proximo = (atual + 1) % fotos.length;
-        fotos[atual].style.opacity = "0";
-        fotos[proximo].style.opacity = "1";
+        carregar(fotos[proximo], () => mostrar(proximo));
+        carregar(fotos[(proximo + 1) % fotos.length]);
         atual = proximo;
       }, 10000);
     }

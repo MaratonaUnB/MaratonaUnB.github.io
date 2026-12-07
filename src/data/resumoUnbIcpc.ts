@@ -5,6 +5,7 @@
 //
 // Zeros não aparecem na página: um nível sem medalhas mostra só as
 // participações. As imagens de cada conquista ficam em public/fama/.
+import dados from "./resumoUnbIcpc.json";
 
 export type Conquista = "participacoes" | "melhorDaRegiao" | "melhorBrasileiro" | "campeao" | "ouro" | "prata" | "bronze";
 
@@ -22,26 +23,19 @@ export interface ResumoNivel {
 }
 
 // PROPOSTA — valores copiados da imagem de referência; conferir antes de publicar.
+// Os números ficam em resumoUnbIcpc.json, editável pelo Pages CMS
+// (app.pagescms.org → "A UnB no ICPC", ver .pages.yml) ou direto no arquivo.
+type Arquivo = Record<"mundial" | "latam" | "brasil", Omit<ResumoNivel, "notas"> & { notas?: Partial<Record<Conquista, string | null>> }>;
+
+// Notas em branco no painel não viram asterisco.
+const semNotasVazias = (nivel: Arquivo["mundial"]): ResumoNivel => {
+  const notas = Object.fromEntries(Object.entries(nivel.notas ?? {}).filter(([, v]) => typeof v === "string" && v.trim() !== ""));
+  return { ...nivel, notas: Object.keys(notas).length > 0 ? (notas as ResumoNivel["notas"]) : undefined };
+};
+
+const arquivo = dados as Arquivo;
 export const resumoUnbIcpc: Record<"mundial" | "latam" | "brasil", ResumoNivel> = {
-  mundial: { participacoes: 4, melhorDaRegiao: 0, melhorBrasileiro: 1, campeao: 0, ouro: 0, prata: 0, bronze: 0 },
-  latam: {
-    participacoes: 2,
-    melhorDaRegiao: 0,
-    melhorBrasileiro: 0,
-    campeao: 0,
-    ouro: 0,
-    prata: 2,
-    bronze: 0,
-    notas: { participacoes: "A fase LatAm teve sua primeira edição em 2024." },
-  },
-  brasil: {
-    participacoes: 20,
-    melhorDaRegiao: 4,
-    melhorBrasileiro: 0,
-    campeao: 1,
-    ouro: 3,
-    prata: 7,
-    bronze: 4,
-    notas: { melhorDaRegiao: "A premiação de melhor time da região passou a acontecer a partir de 2022." },
-  },
+  mundial: semNotasVazias(arquivo.mundial),
+  latam: semNotasVazias(arquivo.latam),
+  brasil: semNotasVazias(arquivo.brasil),
 };

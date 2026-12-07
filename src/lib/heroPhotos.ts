@@ -1,23 +1,38 @@
-import { readdirSync } from "node:fs";
-import { join } from "node:path";
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
 
-const EXTENSOES_VALIDAS = [".jpg", ".jpeg", ".png", ".webp"];
+export interface FotoHero {
+  /** Versão média, usada quando o navegador não entende srcset. */
+  src: string;
+  /** A mesma foto em várias larguras, em WebP: o navegador baixa só a que serve à tela. */
+  srcset: string;
+}
+
+// Larguras geradas para cada foto. O hero ocupa a largura toda da tela.
+const LARGURAS = [640, 1024, 1600, 2400];
+
+// Toda imagem em src/assets/hero/ entra no carrossel da home. Para adicionar
+// uma foto, basta colocar o arquivo nessa pasta — não precisa editar código.
+// O caminho é fixo aqui porque o import.meta.glob é resolvido pelo Vite no
+// build (não aceita variável).
+const arquivos = import.meta.glob<{ default: ImageMetadata }>("/src/assets/hero/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}", {
+  eager: true,
+});
 
 /**
- * Lê tudo que tiver em public/site/hero/ no momento do build e devolve os
- * caminhos públicos das imagens (ex.: "/site/hero/foto.jpg"). Para adicionar
- * uma nova foto ao hero da home, basta subir o arquivo nessa pasta — não
- * precisa editar nenhum código, o site pega a lista automaticamente.
- *
- * Usa process.cwd() (raiz do projeto, de onde `astro build`/`astro dev` são
- * executados) em vez de um caminho relativo a este arquivo, porque o build
- * empacota este módulo em outro lugar (dist/.prerender/...) e um caminho
- * relativo quebraria nessa etapa.
+ * Devolve as fotos do hero já otimizadas pelo Astro (WebP, várias larguras),
+ * em ordem alfabética do nome do arquivo. Fotos enviadas no tamanho original
+ * da câmera não pesam mais na home: só as versões reduzidas vão para o site.
  */
-export function getHeroPhotos(): string[] {
-  const dir = join(process.cwd(), "public/site/hero");
-  const arquivos = readdirSync(dir)
-    .filter((nome) => EXTENSOES_VALIDAS.includes(nome.slice(nome.lastIndexOf(".")).toLowerCase()))
-    .sort();
-  return arquivos.map((nome) => `/site/hero/${nome}`);
+export async function getHeroPhotos(): Promise<FotoHero[]> {
+  const nomes = Object.keys(arquivos).sort();
+  return Promise.all(
+    nomes.map(async (nome) => {
+      const original = arquivos[nome].default;
+      const larguras = LARGURAS.filter((l) => l <= original.width);
+      if (larguras.length === 0) larguras.push(original.width);
+      const imagem = await getImage({ src: original, widths: larguras, format: "webp", quality: 75 });
+      return { src: imagem.src, srcset: imagem.srcSet.attribute };
+    }),
+  );
 }

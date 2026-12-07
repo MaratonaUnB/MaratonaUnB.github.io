@@ -1,13 +1,17 @@
 ---
-title: "Final Brasileira da Maratona SBC de Programação 2026"
-description: "Histórico: UnB conquista título inédito na 31ª Final Brasileira da Maratona SBC de Programação"
-pubDate: 2026-11-9
-author: "Maratona SBC de Programação"
-category: "noticias"
-tags: ["icpc", "resultado"]
-image: "/galeria/campeaoBrasileiro.jpeg"
+title: Final Brasileira da Maratona SBC de Programação 2026
+description: >-
+  Histórico: UnB conquista título inédito na 31ª Final Brasileira da Maratona
+  SBC de Programação
+pubDate: 2026-11-09
+author: Maratona SBC de Programação
+category: noticias
+tags:
+  - icpc
+  - resultado
+image: /galeria/campeaoBrasileiro.jpeg
+featured: true
 ---
-
 A Universidade de Brasília (UnB) fez história neste fim de semana em Uberlândia (MG), ao conquistar, pela primeira vez, o título geral da 31ª Final Brasileira da Maratona SBC de Programação. Na disputa que reuniu as 65 melhores equipes universitárias do país, a UnB contou com quatro times representantes e alcançou o topo do pódio, superando instituições que tradicionalmente dominam o torneio nas últimas três décadas, como USP, Unicamp, UFMG, UFPE, UFSC e ITA.
 
 O grande destaque foi a equipe "Flamengokart 8 Deluxe", que solucionou 11 problemas ao longo da prova e garantiu o 1º lugar geral (no Brasil e na América Latina), levando a medalha de ouro, o troféu de Campeão do Centro-Oeste e o inédito troféu de Campeão Brasileiro para a UnB.

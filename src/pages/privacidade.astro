@@ -1,0 +1,76 @@
+---
+// Política de privacidade. Descreve o que o site de fato coleta — hoje, só o
+// Google Analytics 4 (snippet em src/layouts/BaseLayout.astro) e os logs da
+// hospedagem (GitHub Pages). Ao incluir qualquer serviço de terceiros novo
+// (embed, formulário, outro analytics), atualize esta página.
+// TODO: revisão do texto por quem responde pelo projeto na UnB antes de
+// divulgar amplamente — não passou por análise jurídica.
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageHeader from "@/components/widgets/PageHeader.astro";
+import { siteConfig } from "@/config/site";
+
+const metadata = {
+  title: "Política de privacidade",
+  description: "Quais dados o site da Maratona UnB de Programação coleta, para quê e como exercer seus direitos pela LGPD.",
+};
+
+const atualizadaEm = "6 de dezembro de 2026";
+---
+
+<BaseLayout {metadata}>
+  <PageHeader title="Política de privacidade" subtitle="Quais dados este site coleta, para quê e como exercer seus direitos." icon="lucide:shield-check" />
+  <div
+    class="prose mx-auto max-w-3xl px-4 py-12 prose-headings:text-foreground prose-a:text-primary prose-a:underline prose-a:decoration-primary/35 hover:prose-a:decoration-current prose-p:text-muted-foreground prose-strong:text-foreground prose-li:text-muted-foreground prose-code:text-primary sm:px-6 lg:px-8"
+  >
+    <p class="text-sm text-muted-foreground">Última atualização: {atualizadaEm}.</p>
+
+    <h2>Quem somos</h2>
+    <p>
+      Este site é mantido pelo projeto de extensão Maratona UnB de Programação, da <a href="https://unb.br/">Universidade de Brasília</a>. Dúvidas sobre esta política ou sobre seus dados podem ser
+      enviadas para <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>.
+    </p>
+
+    <h2>O que o site não faz</h2>
+    <ul>
+      <li>Não tem cadastro, login nem formulários: não pedimos nome, e-mail ou qualquer dado seu por aqui.</li>
+      <li>Não cria cookies próprios.</li>
+      <li>Não vende nem compartilha dados com anunciantes, e não exibe publicidade.</li>
+    </ul>
+    <p>Inscrições em competições acontecem em páginas externas (indicadas nos botões "Inscreva-se"), com as próprias políticas de privacidade de cada organizador.</p>
+
+    <h2>Estatísticas de visita (Google Analytics)</h2>
+    <p>
+      Usamos o Google Analytics 4 para saber quantas pessoas visitam o site, quais páginas são mais lidas e quantos cliques recebem os botões de inscrição e de patrocínio. Com isso decidimos o que
+      melhorar e mostramos o alcance do projeto a apoiadores.
+    </p>
+    <p>
+      Para isso, o Google Analytics grava cookies no seu navegador (como <code>_ga</code> e <code>_ga_*</code>) e coleta dados como páginas visitadas, data e hora, tipo de dispositivo e navegador,
+      cidade/país aproximados e de onde você chegou ao site. O Google não nos repassa seu endereço IP. Esses dados são tratados pelo Google conforme a
+      <a href="https://policies.google.com/privacy?hl=pt-BR">política de privacidade do Google</a> e podem ser processados fora do Brasil.
+    </p>
+    <p>
+      A base legal é o legítimo interesse do projeto em entender o uso do site (art. 7º, IX, da LGPD). Você pode impedir a coleta a qualquer momento: bloqueando cookies de terceiros no navegador,
+      usando um bloqueador de rastreamento ou instalando o
+      <a href="https://tools.google.com/dlpage/gaoptout?hl=pt-BR">complemento de desativação do Google Analytics</a>. O site funciona normalmente sem eles.
+    </p>
+
+    <h2>Hospedagem</h2>
+    <p>
+      O site é hospedado no <a href="https://docs.github.com/pt/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a>, que, como qualquer servidor web, registra dados
+      técnicos de acesso (como endereço IP) para segurança e funcionamento do serviço. Não temos acesso a esses registros.
+    </p>
+
+    <h2>Links externos</h2>
+    <p>Este site tem links para outros sites (Instagram, Telegram, Discord, YouTube, juízes online etc.). Ao segui-los, vale a política de privacidade de cada um.</p>
+
+    <h2>Seus direitos</h2>
+    <p>
+      Pela Lei Geral de Proteção de Dados (Lei nº 13.709/2018), você pode pedir confirmação de que tratamos dados seus, acesso, correção, eliminação e informações sobre compartilhamento. Como não
+      guardamos dados de identificação de visitantes, na prática esses pedidos se referem às estatísticas do Google Analytics; escreva para
+      <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a> e responderemos.
+    </p>
+
+    <h2>Mudanças nesta política</h2>
+    <p>Se passarmos a coletar algo diferente, esta página será atualizada antes, com a nova data no topo.</p>
+  </div>
+</BaseLayout>

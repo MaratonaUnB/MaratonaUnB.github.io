@@ -1,0 +1,14 @@
+{
+  "nome": "Arthur Botelho",
+  "mundial": {
+    "participacoes": 1
+  },
+  "latam": {
+    "prata": 1,
+    "participacoes": 1
+  },
+  "brasil": {
+    "prata": 1,
+    "participacoes": 2
+  }
+}

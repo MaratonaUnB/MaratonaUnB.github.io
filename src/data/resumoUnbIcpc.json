@@ -1,0 +1,35 @@
+{
+  "mundial": {
+    "participacoes": 4,
+    "melhorDaRegiao": 0,
+    "melhorBrasileiro": 1,
+    "campeao": 0,
+    "ouro": 0,
+    "prata": 0,
+    "bronze": 0
+  },
+  "latam": {
+    "participacoes": 2,
+    "melhorDaRegiao": 0,
+    "melhorBrasileiro": 0,
+    "campeao": 0,
+    "ouro": 0,
+    "prata": 2,
+    "bronze": 0,
+    "notas": {
+      "participacoes": "A fase LatAm teve sua primeira edição em 2024."
+    }
+  },
+  "brasil": {
+    "participacoes": 20,
+    "melhorDaRegiao": 4,
+    "melhorBrasileiro": 0,
+    "campeao": 1,
+    "ouro": 3,
+    "prata": 7,
+    "bronze": 4,
+    "notas": {
+      "melhorDaRegiao": "A premiação de melhor time da região passou a acontecer a partir de 2022."
+    }
+  }
+}

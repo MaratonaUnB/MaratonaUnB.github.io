@@ -26,13 +26,29 @@ export function getProximosConfirmados(eventos: Evento[], agora = Date.now()): E
 }
 
 /**
- * Último evento com status "realizado" (o status é editorial: um evento só
- * vira "último" quando alguém o marca como realizado) e o próximo evento
- * confirmado ainda não terminado. Qualquer um dos dois pode não existir.
+ * Último evento com status "realizado" e o próximo evento confirmado ainda
+ * não terminado. Qualquer um dos dois pode não existir. Para o "último" que
+ * também considera confirmados já terminados, ver getCandidatosUltimo().
  */
 export function getUltimoEProximo(eventos: Evento[], agora = Date.now()): { ultimo: Evento | undefined; proximo: Evento | undefined } {
   const ultimo = eventos.filter((e) => e.data.status === "realizado").sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())[0];
   return { ultimo, proximo: getProximosConfirmados(eventos, agora)[0] };
+}
+
+/**
+ * Candidatos a "último evento", do mais recente para o mais antigo: os
+ * confirmados mais novos que o último "realizado" e, por fim, o próprio
+ * último realizado. O último evento é o primeiro candidato que já terminou —
+ * assim um evento confirmado vira "último" sozinho quando acaba, sem esperar
+ * alguém mudar o status (que continua valendo para o botão de resultados).
+ */
+export function getCandidatosUltimo(eventos: Evento[]): { evento: Evento; jaRealizado: boolean }[] {
+  const { ultimo } = getUltimoEProximo(eventos);
+  const confirmados = eventos
+    .filter((e) => e.data.status === "confirmado" && (!ultimo || e.data.date.valueOf() > ultimo.data.date.valueOf()))
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+    .map((evento) => ({ evento, jaRealizado: false }));
+  return ultimo ? [...confirmados, { evento: ultimo, jaRealizado: true }] : confirmados;
 }
 
 /** Slug "de URL" de um evento: só o nome do arquivo, sem a subpasta de ano. */

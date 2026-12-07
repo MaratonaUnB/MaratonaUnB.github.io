@@ -1,0 +1,15 @@
+{
+  "nome": "Lucas Cruz",
+  "latam": {
+    "prata": 1,
+    "participacoes": 3
+  },
+  "brasil": {
+    "campeao": 1,
+    "campeaoRegional": 3,
+    "ouro": 1,
+    "prata": 1,
+    "bronze": 1,
+    "participacoes": 4
+  }
+}

@@ -20,7 +20,7 @@ export const tagsEvento: Record<TagEvento, { rotulo: string; fundo: string; text
   // Azul da marca IEEE. Branco: 6,5:1.
   ieee: { rotulo: "IEEE", fundo: "#00629b", texto: "#ffffff" },
   // Azul da tela do logo da Maratona SBC, medido em
-  // public/eventos/maratona-sbc-logo.jpg. Branco: 8,9:1.
+  // public/eventos/2025/icpc-fase-2-brazil-finals-2025-11-06/cover.jpg. Branco: 8,9:1.
   sbc: { rotulo: "SBC", fundo: "#2f4a75", texto: "#ffffff" },
   // Competições femininas. Rosa escuro o bastante para o branco: 4,6:1.
   meninas: { rotulo: "Meninas", fundo: "#db2777", texto: "#ffffff" },

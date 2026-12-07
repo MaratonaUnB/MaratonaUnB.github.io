@@ -1,0 +1,411 @@
+# Configuração do Pages CMS (https://app.pagescms.org): o painel web de edição
+# do site. Ele lê este arquivo, mostra formulários e, ao salvar, faz um commit
+# direto na branch escolhida (normalmente `main`). O deploy do GitHub Pages
+# roda a partir desse commit, como em qualquer outro push.
+#
+# Mantenha em sincronia com o schema de src/content.config.ts e com as
+# listas de src/data/ (ex.: as tags de evento em src/data/tagsEvento.ts): um
+# campo que existe lá e não está aqui não aparece no formulário.
+#
+# Documentação: https://pagescms.org/docs/configuration/
+
+settings:
+  content:
+    # Ao salvar, preserva chaves do arquivo que não estão descritas aqui (ex.:
+    # campos novos da automação do Notion). Sem isso, o Pages CMS apagaria
+    # tudo o que não está nesta configuração.
+    merge: true
+
+# Bibliotecas de imagens. `input` é a pasta no repositório; `output` é o
+# caminho público gravado no conteúdo (public/eventos/x.png → /eventos/x.png).
+# Imagens enviadas por aqui NÃO passam pela compressão do commit
+# (scripts/comprimir-imagens.mjs roda só em commits locais): reduza fotos de
+# celular antes de subir, ou rode `npm run imagens -- <arquivo>` depois.
+media:
+  - name: eventos
+    label: Imagens de eventos
+    input: public/eventos
+    output: /eventos
+    categories: [image]
+    rename: safe
+  - name: galeria
+    label: Capas de álbuns
+    input: public/galeria
+    output: /galeria
+    categories: [image]
+    rename: safe
+  - name: blog
+    label: Imagens de notícias
+    input: public/blog
+    output: /blog
+    categories: [image]
+    rename: safe
+  - name: hero
+    # Toda imagem nesta pasta entra no sorteio do hero da home
+    # (src/lib/heroPhotos.ts); o Astro gera as versões reduzidas no build, então
+    # pode subir a foto no tamanho original. Nenhum conteúdo aponta para elas.
+    label: Fotos do topo da home
+    input: src/assets/hero
+    output: /src/assets/hero
+    categories: [image]
+    rename: safe
+
+content:
+  - name: blog
+    label: Notícias
+    type: collection
+    path: src/content/blog
+    # Uma subpasta por ano, e o caminho vira a URL: 2026/nome.md → /blog/2026/nome.
+    # O {year} é o ano de HOJE (ajuste no campo do nome do arquivo, se preciso).
+    # Editável só na criação: mudar depois quebra o link da notícia.
+    filename:
+      template: "{year}/{primary}.md"
+      field: create
+    view:
+      fields: [title, pubDate, category]
+      primary: title
+      sort: [pubDate, title]
+      search: [title, description]
+      default:
+        sort: pubDate
+        order: desc
+    fields:
+      - name: title
+        label: Título
+        type: string
+        required: true
+      - name: description
+        label: Resumo
+        type: text
+        required: true
+      - name: pubDate
+        label: Data de publicação
+        type: date
+        required: true
+      - name: author
+        label: Autor
+        type: string
+        required: true
+        default: Maratona UnB de Programação
+      - name: category
+        label: Categoria
+        type: select
+        default: noticias
+        options:
+          values:
+            - { value: noticias, label: Notícias }
+            - { value: eventos-anteriores, label: Eventos anteriores }
+            - { value: extensao, label: Extensão }
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: image
+        label: Imagem de capa
+        description: Uma imagem só desta notícia (vai para public/blog/<ano>/).
+        type: image
+        options:
+          media: blog
+      - name: imageAlt
+        label: Descrição da imagem (texto alternativo)
+        type: string
+      - name: featured
+        label: Destaque editorial
+        type: boolean
+        default: false
+      # Campos da automação Notion -> site (n8n): preservados, sem edição.
+      - { name: slug, type: string, hidden: true }
+      - { name: source, type: string, hidden: true }
+      - { name: notionId, type: string, hidden: true }
+      - name: body
+        label: Texto
+        type: rich-text
+        options:
+          format: markdown
+
+  - name: eventos
+    label: Eventos
+    type: collection
+    path: src/content/eventos
+    # Subpasta por ano só para organizar; a URL usa só o nome do arquivo.
+    # O {year} é o ano de HOJE: para um evento do ano que vem, troque no campo
+    # do nome do arquivo ao criar (ex.: 2027/xv-maratona-unb-2027.md).
+    filename:
+      template: "{year}/{primary}.md"
+      field: create
+    view:
+      fields: [title, date, status]
+      primary: title
+      sort: [date, title]
+      search: [title, local]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Nome do evento
+        type: string
+        required: true
+      - name: date
+        label: Data
+        type: date
+        required: true
+      - name: endDate
+        label: Data de término
+        description: Só para eventos de vários dias.
+        type: date
+        default: ""
+      - name: local
+        label: Local
+        type: string
+      - name: horario
+        label: Horário de início
+        description: 'Ex.: "8h". Só aparece com página própria.'
+        type: string
+      - name: mapaUrl
+        label: Link do mapa
+        type: string
+      - name: status
+        label: Status
+        description: '"Realizado" libera o botão "Ver resultados". O próximo evento da home é o primeiro "Confirmado" que ainda não terminou.'
+        type: select
+        default: confirmado
+        options:
+          values:
+            - { value: confirmado, label: Confirmado }
+            - { value: a-confirmar, label: A confirmar }
+            - { value: adiado, label: Adiado }
+            - { value: realizado, label: Realizado }
+      - name: temPagina
+        label: Tem página própria
+        description: Se marcado, o texto abaixo vira a página /eventos/<nome>. Senão, o evento é só uma linha na tabela.
+        type: boolean
+        default: false
+      - name: tag
+        label: Tags
+        description: Pílulas coloridas na tabela e na página. A lista vem de src/data/tagsEvento.ts.
+        type: select
+        options:
+          multiple: true
+          values:
+            - { value: unb, label: UnB }
+            - { value: icpc, label: ICPC }
+            - { value: ieee, label: IEEE }
+            - { value: sbc, label: SBC }
+            - { value: meninas, label: Meninas }
+            - { value: maratonasdf, label: Maratonas DF }
+      - name: cover
+        label: Capa
+        description: Imagem da página do evento. Guarde em public/eventos/<ano>/<arquivo-do-evento>/.
+        type: image
+        options:
+          media: eventos
+      - name: coverAlt
+        label: Descrição da capa (texto alternativo)
+        type: string
+      - name: inscricoesUrl
+        label: Link de inscrição
+        description: Vira o botão "Inscreva-se".
+        type: string
+      - name: resultadosUrl
+        label: Link dos resultados
+        description: Vira o botão "Ver resultados"; só aparece com status "Realizado".
+        type: string
+      - name: albumUrl
+        label: Álbum no Google Fotos
+        type: string
+        pattern:
+          regex: "^https?://"
+          message: Cole o link completo, começando com https://
+      - name: albumCapa
+        label: Capa do álbum
+        description: Uma foto escolhida do álbum. Sem ela, a caixa de fotos usa a capa do evento.
+        type: image
+        options:
+          media: galeria
+      # Legado: não é mais lido pelo site.
+      - { name: destaque, type: boolean, hidden: true }
+      - name: body
+        label: Texto da página
+        type: rich-text
+        options:
+          format: markdown
+
+  - name: resultados
+    label: Resultados
+    type: group
+    items:
+      - name: hallDaFama
+        label: Hall da Fama (ICPC)
+        type: collection
+        path: src/data/hallDaFama
+        format: json
+        filename:
+          template: "{primary}.json"
+          field: create
+        view:
+          fields: [nome]
+          primary: nome
+          search: [nome]
+          default:
+            sort: nome
+            order: asc
+        fields:
+          - name: nome
+            label: Nome
+            type: string
+            required: true
+          - name: mundial
+            label: Final Mundial
+            description: Em branco = 0.
+            type: object
+            fields:
+              - { name: campeao, label: Campeão geral, type: number, options: { min: 0 } }
+              - { name: campeaoRegional, label: Campeão regional, type: number, options: { min: 0 } }
+              - { name: melhorBrasileiro, label: Melhor brasileiro, type: number, options: { min: 0 } }
+              - { name: ouro, label: Ouro, type: number, options: { min: 0 } }
+              - { name: prata, label: Prata, type: number, options: { min: 0 } }
+              - { name: bronze, label: Bronze, type: number, options: { min: 0 } }
+              - { name: participacoes, label: Participações, type: number, options: { min: 0 } }
+          - name: latam
+            label: LatAm
+            description: Em branco = 0.
+            type: object
+            fields:
+              - { name: campeao, label: Campeão geral, type: number, options: { min: 0 } }
+              - { name: campeaoRegional, label: Campeão regional, type: number, options: { min: 0 } }
+              - { name: melhorBrasileiro, label: Melhor brasileiro, type: number, options: { min: 0 } }
+              - { name: ouro, label: Ouro, type: number, options: { min: 0 } }
+              - { name: prata, label: Prata, type: number, options: { min: 0 } }
+              - { name: bronze, label: Bronze, type: number, options: { min: 0 } }
+              - { name: participacoes, label: Participações, type: number, options: { min: 0 } }
+          - name: brasil
+            label: Final Brasileira
+            description: Em branco = 0.
+            type: object
+            fields:
+              - { name: campeao, label: Campeão geral, type: number, options: { min: 0 } }
+              - { name: campeaoRegional, label: Campeão regional, type: number, options: { min: 0 } }
+              - { name: ouro, label: Ouro, type: number, options: { min: 0 } }
+              - { name: prata, label: Prata, type: number, options: { min: 0 } }
+              - { name: bronze, label: Bronze, type: number, options: { min: 0 } }
+              - { name: participacoes, label: Participações, type: number, options: { min: 0 } }
+
+      - name: resumoUnbIcpc
+        label: A UnB no ICPC (números por time)
+        type: file
+        path: src/data/resumoUnbIcpc.json
+        fields:
+          - name: mundial
+            label: Final Mundial
+            type: object
+            fields:
+              - { name: participacoes, label: Participações, type: number, required: true, default: 0, options: { min: 0 } }
+              - { name: melhorDaRegiao, label: Melhor da região, type: number, required: true, default: 0, options: { min: 0 } }
+              - { name: melhorBrasileiro, label: Melhor brasileiro, type: number, required: true, default: 0, options: { min: 0 } }
+              - { name: campeao, label: Campeão, type: number, required: true, default: 0, options: { min: 0 } }
+              - { name: ouro, label: Ouro, type: number, required: true, default: 0, options: { min: 0 } }
+              - { name: prata, label: Prata, type: number, required: true, default: 0, options: { min: 0 } }
+              - { name: bronze, label: Bronze, type: number, required: true, default: 0, options: { min: 0 } }
+              - name: notas
+                label: Notas de rodapé (viram asterisco no número)
+                type: object
+                fields:
+                  - { name: participacoes, label: Nota em "Participações", type: string }
+                  - { name: melhorDaRegiao, label: Nota em "Melhor da região", type: string }
+                  - { name: melhorBrasileiro, label: Nota em "Melhor brasileiro", type: string }
+                  - { name: campeao, label: Nota em "Campeão", type: string }
+                  - { name: ouro, label: Nota em "Ouro", type: string }
+                  - { name: prata, label: Nota em "Prata", type: string }
+                  - { name: bronze, label: Nota em "Bronze", type: string }
+          - name: latam
+            label: LatAm
+            type: object
+            fields:
+              - { name: participacoes, label: Participações, type: number, required: true, default: 0, options: { min: 0 } }
+              - { name: melhorDaRegiao, label: Melhor da região, type: number, required: true, default: 0, options: { min: 0 } }
+              - { name: melhorBrasileiro, label: Melhor brasileiro, type: number, required: true, default: 0, options: { min: 0 } }
+              - { name: campeao, label: Campeão, type: number, required: true, default: 0, options: { min: 0 } }
+              - { name: ouro, label: Ouro, type: number, required: true, default: 0, options: { min: 0 } }
+              - { name: prata, label: Prata, type: number, required: true, default: 0, options: { min: 0 } }
+              - { name: bronze, label: Bronze, type: number, required: true, default: 0, options: { min: 0 } }
+              - name: notas
+                label: Notas de rodapé (viram asterisco no número)
+                type: object
+                fields:
+                  - { name: participacoes, label: Nota em "Participações", type: string }
+                  - { name: melhorDaRegiao, label: Nota em "Melhor da região", type: string }
+                  - { name: melhorBrasileiro, label: Nota em "Melhor brasileiro", type: string }
+                  - { name: campeao, label: Nota em "Campeão", type: string }
+                  - { name: ouro, label: Nota em "Ouro", type: string }
+                  - { name: prata, label: Nota em "Prata", type: string }
+                  - { name: bronze, label: Nota em "Bronze", type: string }
+          - name: brasil
+            label: Final Brasileira
+            type: object
+            fields:
+              - { name: participacoes, label: Participações, type: number, required: true, default: 0, options: { min: 0 } }
+              - { name: melhorDaRegiao, label: Melhor da região, type: number, required: true, default: 0, options: { min: 0 } }
+              - { name: melhorBrasileiro, label: Melhor brasileiro, type: number, required: true, default: 0, options: { min: 0 } }
+              - { name: campeao, label: Campeão, type: number, required: true, default: 0, options: { min: 0 } }
+              - { name: ouro, label: Ouro, type: number, required: true, default: 0, options: { min: 0 } }
+              - { name: prata, label: Prata, type: number, required: true, default: 0, options: { min: 0 } }
+              - { name: bronze, label: Bronze, type: number, required: true, default: 0, options: { min: 0 } }
+              - name: notas
+                label: Notas de rodapé (viram asterisco no número)
+                type: object
+                fields:
+                  - { name: participacoes, label: Nota em "Participações", type: string }
+                  - { name: melhorDaRegiao, label: Nota em "Melhor da região", type: string }
+                  - { name: melhorBrasileiro, label: Nota em "Melhor brasileiro", type: string }
+                  - { name: campeao, label: Nota em "Campeão", type: string }
+                  - { name: ouro, label: Nota em "Ouro", type: string }
+                  - { name: prata, label: Nota em "Prata", type: string }
+                  - { name: bronze, label: Nota em "Bronze", type: string }
+
+      - name: quadroMedalhasObi
+        label: Quadro de Medalhas (OBI)
+        type: file
+        path: src/data/quadroMedalhasObi.json
+        fields:
+          - name: medalhas
+            label: Medalhistas
+            description: A página ordena pela classificação; a ordem aqui só desempata.
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{fields.classificacao}º — {fields.nome} ({fields.ano})"
+            fields:
+              - { name: classificacao, label: Classificação, type: number, required: true, options: { min: 1 } }
+              - { name: nome, label: Nome, type: string, required: true }
+              - { name: nota, label: Nota, type: number, required: true, options: { min: 0 } }
+              - { name: ano, label: Ano, type: number, required: true, options: { min: 2000 } }
+
+  - name: depoimentos
+    label: Depoimentos
+    type: file
+    path: src/data/depoimentos.json
+    fields:
+      - name: depoimentos
+        label: Depoimentos
+        description: Só publique falas dadas e autorizadas por quem falou.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{fields.nome}"
+        fields:
+          - { name: nome, label: Nome, type: string, required: true }
+          - name: papel
+            label: Papel
+            description: 'Ex.: "Final Mundial 2025" ou "Ex-aluno, hoje na empresa X".'
+            type: string
+          - { name: texto, label: Depoimento, type: text, required: true }
+          - name: url
+            label: Link para contato
+            type: string
+          - name: foto
+            label: Foto (caminho)
+            description: 'Opcional. Ex.: "/depoimentos/nome.jpg" — o arquivo vai em public/depoimentos/.'
+            type: string

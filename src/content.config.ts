@@ -6,7 +6,15 @@ import { join } from "node:path";
 import { TAG_IDS } from "./data/tagsEvento";
 
 const blog = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog" }),
+  loader: glob({
+    pattern: "**/*.{md,mdx}",
+    base: "./src/content/blog",
+    // O id (e a URL) vem SEMPRE do caminho do arquivo, com a pasta do ano:
+    // 2026/x.md → /blog/2026/x. Sem isto, o glob usaria o campo `slug` do
+    // frontmatter (gravado pela automação do Notion) e a notícia perderia o
+    // ano na URL, colidindo com os redirecionamentos do astro.config.mjs.
+    generateId: ({ entry }) => entry.replace(/\.mdx?$/, ""),
+  }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
@@ -25,7 +33,8 @@ const blog = defineCollection({
     // --- Campos gravados pela automação Notion -> site (workflow do n8n).
     // Um post escrito à mão não precisa de nenhum deles.
     //
-    // `slug` é informativo: a URL da notícia vem do NOME DO ARQUIVO (via
+    // `slug` é informativo: a URL da notícia vem do CAMINHO DO ARQUIVO,
+    // com a pasta do ano (src/content/blog/2026/x.md → /blog/2026/x, via
     // post.id em src/pages/blog/[...slug].astro), não deste campo. Ele fica
     // registrado para quem lê o arquivo entender de onde saiu o nome.
     slug: z.string().optional(),
@@ -74,14 +83,15 @@ const eventos = defineCollection({
     // a caixa "Fotos do evento" na página do evento.
     albumUrl: z.url().optional(),
     // Foto de capa do álbum, guardada no repositório em public/galeria/
-    // (ex.: "/galeria/xiv-maratona-unb-2026.jpg"). Sem ela, a caixa usa o
-    // `cover` do evento. O build falha se o arquivo não existir, para uma
+    // (ex.: "/galeria/2026/xiv-maratona-unb-2026/albumCapa.jpg"). Sem ela, a
+    // caixa usa o `cover` do evento. O build falha se o arquivo não existir, para uma
     // capa esquecida não ir ao ar como imagem quebrada. process.cwd() é a
     // pasta Codigo/, de onde o build roda (mesmo critério de heroPhotos.ts).
     albumCapa: z
       .string()
       .refine((caminho) => caminho.startsWith("/") && existsSync(join(process.cwd(), "public", caminho)), {
-        message: 'arquivo da capa do álbum não encontrado — ele precisa estar em Codigo/public/ (ex.: albumCapa: "/galeria/nome.jpg" → Codigo/public/galeria/nome.jpg)',
+        message:
+          'arquivo da capa do álbum não encontrado — ele precisa estar em Codigo/public/ (ex.: albumCapa: "/galeria/2026/evento/albumCapa.jpg" → Codigo/public/galeria/2026/evento/albumCapa.jpg)',
       })
       .optional(),
     // Pílulas coloridas (UnB, ICPC, IEEE, SBC, Meninas...) na tabela e na página do evento.

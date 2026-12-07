@@ -2,10 +2,10 @@
 title: "31ª Maratona SBC de Programação"
 date: 2026-11-07
 status: "realizado"
-cover: "/eventos/2026/msp.png"
+cover: "/eventos/2026/final-nacional-uberlandia-2026-11-07/cover.png"
 coverAlt: "Logo da Maratona SBC de Programação"
 local: "Uberlândia"
-tag: "sbc"
+tag: ["sbc"]
 temPagina: true
 destaque: true
 resultadosUrl: "https://moj.naquadah.com.br/relatorio/icpc-latam-finals-2026/"

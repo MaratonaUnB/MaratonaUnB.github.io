@@ -10,9 +10,11 @@ fluxo que preferir.
 
 ## Publicar uma notícia
 
-1. Abra a pasta [`src/content/blog`](src/content/blog).
+1. Abra a pasta [`src/content/blog`](src/content/blog) e entre na subpasta do ano da notícia (ex.: `2027/`; se ainda
+   não existir, digite `2027/` antes do nome do arquivo no passo 3 e o GitHub cria a pasta).
 2. Clique em **Add file → Create new file**.
-3. Nomeie o arquivo em minúsculas e com hífen, terminando em `.md` — por exemplo `unb-campea-regional-2027.md`.
+3. Nomeie o arquivo em minúsculas e com hífen, terminando em `.md` — por exemplo `unb-campea-regional-2027.md`. A
+   notícia fica em `/blog/<ano>/<nome-do-arquivo>` (ex.: `/blog/2027/unb-campea-regional-2027`).
 4. Cole o conteúdo neste formato (o bloco entre `---` é obrigatório):
 
    ```md
@@ -94,13 +96,13 @@ lista para editar à parte.
    mapaUrl: "https://goo.gl/maps/..." # opcional, vira o link "Ver mapa"
    status: "confirmado"
    temPagina: true
-   cover: "/eventos/2027/xv-maratona-unb.jpg" # opcional
+   cover: "/eventos/2027/xv-maratona-unb-2027/cover.jpg" # opcional; pasta = nome do arquivo do evento
    coverAlt: "Descrição da imagem" # opcional
    inscricoesUrl: "https://..." # opcional, vira o botão "Inscreva-se"
    resultadosUrl: "https://..." # opcional, vira o botão "Ver resultados" (só com status "realizado")
    albumUrl: "https://photos.app.goo.gl/..." # opcional, link do álbum no Google Fotos; vira a caixa "Fotos do evento"
-   albumCapa: "/galeria/nome-do-evento.jpg" # opcional, capa do álbum; o arquivo vai em public/galeria/
-   tag: "unb" # opcional: "unb", "icpc", "ieee", "sbc" ou "meninas" (ou várias: ["unb", "meninas"]); vira pílula colorida
+   albumCapa: "/galeria/2027/xv-maratona-unb-2027/albumCapa.jpg" # opcional, capa do álbum; o arquivo vai em public/galeria/
+   tag: ["unb"] # opcional: "unb", "icpc", "ieee", "sbc" ou "meninas" (ou várias: ["unb", "meninas"]); vira pílula colorida
    ---
 
    Um parágrafo (ou poucos) descrevendo o evento em Markdown — sem
@@ -136,24 +138,44 @@ para trocar todo ano — basta manter status e datas certos.
 
 ## Onde colocar cada imagem
 
-O site tem três pastas de imagens em `public/` com propósitos diferentes — usar a errada é o motivo mais comum de imagem
-"estranha" aparecendo no lugar errado:
+O site tem pastas de imagens com propósitos diferentes — usar a errada é o motivo mais comum de imagem "estranha"
+aparecendo no lugar errado:
 
-| Pasta                   | Serve para                                                                                                                                                            | Referenciada por                                 |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `public/blog/<ano>/`    | Foto **exclusiva de uma notícia**                                                                                                                                     | `image:` em `src/content/blog/*.md`              |
-| `public/eventos/<ano>/` | Capa/cartaz **de um evento específico** (ou a raiz `public/eventos/`, sem ano, para uma imagem genérica reaproveitada em vários eventos, como o logo da Maratona SBC) | `cover:` em `src/content/eventos/<ano>/*.md`     |
-| `public/galeria/`       | **Capa do álbum de fotos** de um evento (o álbum completo fica no Google Fotos)                                                                                       | `albumCapa:` em `src/content/eventos/<ano>/*.md` |
-| `public/site/hero/`     | Fotos do **hero da home** (a faixa grande no topo, com o título por cima)                                                                                             | nenhuma — lidas automaticamente, ver abaixo      |
+| Pasta                                           | Serve para                                                                                                             | Referenciada por                                 |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `public/blog/<ano>/`                            | Foto **exclusiva de uma notícia**                                                                                      | `image:` em `src/content/blog/<ano>/*.md`        |
+| `public/eventos/<ano>/<evento>/cover.<ext>`     | Capa/cartaz **de um evento**; `<evento>` é o nome do arquivo `.md` sem extensão. Prefira subir pelo painel (Pages CMS) | `cover:` em `src/content/eventos/<ano>/*.md`     |
+| `public/galeria/<ano>/<evento>/albumCapa.<ext>` | **Capa do álbum de fotos** de um evento (o álbum completo fica no Google Fotos).                                       | `albumCapa:` em `src/content/eventos/<ano>/*.md` |
+| `src/assets/hero/`                              | Fotos do **hero da home** (a faixa grande no topo, com o título por cima)                                              | nenhuma — lidas automaticamente, ver abaixo      |
+
+Uma imagem usada por vários eventos (como o logo da Maratona SBC) deve ser copiada para a pasta de cada um.
+
+### Tamanho das imagens
+
+Não precisa redimensionar antes de subir. Ao fazer **commit** local (pelo git, no seu computador),
+toda imagem nova ou alterada em `public/` é reduzida para no máximo 1600 px no lado maior e recomprimida, mantendo o
+mesmo nome e formato — ver [`scripts/comprimir-imagens.mjs`](scripts/comprimir-imagens.mjs). Ficam de fora
+`public/social/` (da automação do Notion) e `public/site/marcas/` (logos).
+
+Isso roda no computador de quem faz o commit. **Quem sobe imagem pelo Pages CMS ou pela interface web do GitHub não passa por ela**: nesse
+caso, reduza a imagem antes (algo abaixo de ~500 KB) ou rode depois, localmente:
+
+```bash
+npm run imagens -- public/eventos/2027/meu-evento/cover.jpg
+```
 
 ### Fotos do hero da home
 
 Diferente das outras, essa pasta **não precisa editar nenhum arquivo de código nem apontar caminho em lugar nenhum**:
 toda imagem (`.jpg`, `.jpeg`,
-`.png` ou `.webp`) colocada em `public/site/hero/` entra automaticamente no sorteio — a cada carregamento da home, o
+`.png` ou `.webp`) colocada em `src/assets/hero/` entra automaticamente no sorteio — a cada carregamento da home, o
 site escolhe uma aleatoriamente para mostrar. Para adicionar uma foto nova, é só subir o arquivo nessa pasta (Add file →
 Upload files) e abrir o PR; para remover uma foto do sorteio, basta apagar o arquivo. Prefira fotos horizontais e com
 boa iluminação no centro, já que o texto do título fica sobreposto por cima com um degradê escuro.
+
+O site gera sozinho versões reduzidas em WebP de cada foto, então não precisa redimensionar antes. Mesmo assim, evite
+subir arquivos enormes (dezenas de MB, direto da câmera): eles ficam para sempre no histórico do repositório. Algo em
+torno de 2.500 px de largura já sobra.
 
 Regra prática: **cada imagem tem um dono só**. Não aponte o `image:` de uma notícia para uma foto que já é a `cover:` de
 um evento (nem vice-versa) — mesmo que pareçam relacionadas, são coisas editadas em momentos diferentes e um PR que
@@ -162,32 +184,35 @@ duplique o arquivo.
 
 ## Outros conteúdos editáveis sem tocar em código
 
-| O que editar                            | Onde                                                                                                                     |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Quadro de Medalhas (OBI)                | `src/data/quadroMedalhasObi.ts`                                                                                          |
-| Hall da Fama (ICPC)                     | `src/data/hallDaFamaIcpc.ts` (alunos), `src/data/pontuacaoIcpc.ts` (pontos), `src/data/resumoUnbIcpc.ts` (resumo da UnB) |
-| Posts do Instagram na Galeria           | `src/data/instagramPosts.ts` (cole a URL do post)                                                                        |
-| Depoimentos                             | `src/data/depoimentos.ts` — só publicar falas reais e autorizadas por quem as deu                                        |
-| Links de imprensa                       | `src/data/imprensa.ts`                                                                                                   |
-| Menu, e-mail, redes sociais, apoiadores | `src/config/site.ts`                                                                                                     |
+| O que editar                            | Onde                                                                                                                                                                   |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Quadro de Medalhas (OBI)                | Pages CMS, ou `src/data/quadroMedalhasObi.json`                                                                                                                        |
+| Hall da Fama (ICPC)                     | Pages CMS, ou `src/data/hallDaFama/<aluno>.json` (um por aluno) e `src/data/resumoUnbIcpc.json` (resumo da UnB); a regra de pontos fica em `src/data/pontuacaoIcpc.ts` |
+| Posts do Instagram na Galeria           | `src/data/instagramPosts.ts` (cole a URL do post)                                                                                                                      |
+| Depoimentos                             | Pages CMS, ou `src/data/depoimentos.json` — só publicar falas reais e autorizadas por quem as deu                                                                      |
+| Links de imprensa                       | `src/data/imprensa.ts`                                                                                                                                                 |
+| Menu, e-mail, redes sociais, apoiadores | `src/config/site.ts`                                                                                                                                                   |
 
-Esses arquivos são arrays/objetos TypeScript simples — dá para editar seguindo o padrão dos itens já existentes, mesmo
-sem saber programar. Preste atenção especial à vírgula entre um item e outro do array e às aspas ao redor de cada
-texto — um JSON/TypeScript mal formatado quebra o build (veja a seção abaixo).
+Os que não estão no painel são arrays/objetos TypeScript simples — dá para editar seguindo o padrão dos itens já
+existentes, mesmo sem saber programar. Preste atenção especial à vírgula entre um item e outro do array e às aspas ao
+redor de cada texto — um JSON/TypeScript mal formatado quebra o build (veja a seção abaixo).
 
 ### Formato de um depoimento
 
-Cada item de `depoimentos.ts` segue esta forma:
+Pelo painel é um formulário. No arquivo `depoimentos.json`, cada item da lista `depoimentos` segue esta forma (em
+JSON, chaves também entre aspas e sem vírgula depois do último campo):
 
-```ts
+```json
 {
-  nome: "Nome da pessoa",
-  papel: "Ex-aluno, edição 2023",   // ou similar
-  texto: "O depoimento em si, entre aspas.",
-  link: "https://...",              // link para contato/perfil da pessoa
-  foto: "/depoimentos/nome.jpg",    // opcional — coloque o arquivo em public/depoimentos/
-},
+  "nome": "Nome da pessoa",
+  "papel": "Ex-aluno, edição 2023",
+  "texto": "O depoimento em si.",
+  "url": "https://...",
+  "foto": "/depoimentos/nome.jpg"
+}
 ```
+
+`url` é o link para contato/perfil da pessoa.
 
 `foto` é opcional: sem ela, o card aparece só com nome, papel e texto (sem avatar).
 
@@ -206,6 +231,28 @@ npm run dev       # http://localhost:4321, com hot-reload
 npm run build     # build de produção em dist/
 npm run check     # typecheck do Astro
 ```
+
+### Painel de edição (Pages CMS)
+
+Para editar pelo navegador, sem instalar nada: abra **https://app.pagescms.org**, entre e escolha o repositório do
+site. Há formulários para **Notícias**, **Eventos**, **Hall da Fama**, **A UnB no ICPC**, **Quadro de Medalhas** e
+**Depoimentos**, configurados em [`.pages.yml`](.pages.yml). Cada "Save" vira um **commit direto na branch** escolhida no
+topo do painel — na `main`, isso já publica o site (o deploy roda sozinho em alguns minutos).
+
+- **Quem pode entrar**: quem tem permissão de escrita no repositório entra com a conta do GitHub. Quem não tem conta
+  no GitHub pode ser convidado por e-mail por um administrador do projeto no Pages CMS (tela "Collaborators").
+- **Notícia nova**: igual aos eventos, o nome do arquivo começa pelo ano atual (`2026/nome-da-noticia.md`) e o ano
+  entra na URL (`/blog/2026/nome-da-noticia`). Não renomeie nem mude de pasta uma notícia já publicada: o link dela muda.
+- **Evento novo**: o nome do arquivo começa pelo ano atual (`2026/nome-do-evento.md`). Para um evento do ano seguinte,
+  troque o ano no campo do nome do arquivo ao criar. A URL da página usa só a parte depois da barra.
+- **Imagens**: capa de evento, capa do álbum e imagem de notícia têm upload pelo painel. Prefira a pasta do próprio
+  evento (`public/eventos/<ano>/<evento>/`). As imagens enviadas por aqui **não são comprimidas automaticamente** —
+  reduza fotos de celular antes (veja [Tamanho das imagens](#tamanho-das-imagens)). Fotos do topo da home ficam na
+  biblioteca "Fotos do topo da home".
+- **Hall da Fama**: deixe em branco o que a pessoa não conquistou (conta como 0).
+- Ao salvar, o arquivo pode ser reformatado (aspas, comentários `# ...` do YAML, quebras do Markdown). É só formatação.
+- Posts do Instagram, links de imprensa e menu continuam editados direto no arquivo (`src/data/*.ts`,
+  `src/config/site.ts`).
 
 ## Publicação
 

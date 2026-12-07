@@ -2,7 +2,7 @@
 title: "XI Maratona UnB de Programação"
 date: 2023-09-27
 local: "LINF — Laboratório de Informática, ICC Módulo 19, Campus Darcy Ribeiro"
-cover: "/eventos/xi-maratona-unb.png"
+cover: "/eventos/2023/xi-maratona-unb-2023/cover.png"
 coverAlt: "Cartaz da XI Maratona UnB de Programação"
 status: "realizado"
 temPagina: true

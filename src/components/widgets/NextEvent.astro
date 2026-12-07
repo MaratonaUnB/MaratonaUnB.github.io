@@ -1,6 +1,7 @@
 ---
 // Bloco "Último evento / Próximo evento" (home e /eventos). Lado a lado:
-// - Último: o mais recente com status "realizado".
+// - Último: o mais recente que já terminou — com status "realizado" ou um
+//   "confirmado" cuja data já passou (vira último sozinho, sem editar nada).
 // - Próximo: o primeiro com status "confirmado" que ainda não terminou.
 // Os dois consideram todos os eventos do calendário (ver lib/eventos.ts).
 //
@@ -8,18 +9,31 @@
 // próximo evento acontecer, a página ficaria anunciando um evento passado.
 // Por isso o build gera um card para CADA confirmado futuro (todos ocultos
 // menos o primeiro) e o script no fim mostra, com o relógio de quem visita,
-// o primeiro que ainda não terminou — ou o aviso de "nenhum confirmado".
+// o primeiro que ainda não terminou — ou o aviso de "nenhum confirmado". O
+// "último" funciona igual: um card por candidato, e o script mostra o mais
+// recente que já terminou.
 import CardEventoResumo from "@/components/widgets/CardEventoResumo.astro";
-import { fimDoEvento, getEventosOrdenados, getProximosConfirmados, getUltimoEProximo } from "@/lib/eventos";
+import { fimDoEvento, getCandidatosUltimo, getEventosOrdenados, getProximosConfirmados } from "@/lib/eventos";
 
 const eventos = await getEventosOrdenados();
-const { ultimo } = getUltimoEProximo(eventos);
 const candidatos = getProximosConfirmados(eventos);
+// Um "realizado" já terminou por definição (fim 0); um confirmado, só depois do fim do último dia.
+const agora = Date.now();
+const candidatosUltimo = getCandidatosUltimo(eventos).map(({ evento, jaRealizado }) => ({ evento, fim: jaRealizado ? 0 : fimDoEvento(evento) }));
+const ultimoNoBuild = candidatosUltimo.find((c) => c.fim <= agora);
 ---
 
 <section class="reveal border-y border-border bg-card" id="next-event">
   <div class="mx-auto grid max-w-6xl gap-6 px-4 py-12 sm:px-6 md:grid-cols-2 lg:px-8">
-    {ultimo && <CardEventoResumo evento={ultimo} rotulo="Último evento" />}
+    {
+      candidatosUltimo.length > 0 && (
+        <div id="ultimo-evento">
+          {candidatosUltimo.map((c) => (
+            <CardEventoResumo evento={c.evento} rotulo="Último evento" data-ultimo-candidato data-fim={c.fim} hidden={c !== ultimoNoBuild} />
+          ))}
+        </div>
+      )
+    }
 
     <div id="proximo-evento">
       {candidatos.map((evento, i) => <CardEventoResumo evento={evento} rotulo="🏆 Próximo evento" mostrarInscricao data-proximo-candidato data-fim={fimDoEvento(evento)} hidden={i !== 0} />)}
@@ -41,6 +55,11 @@ const candidatos = getProximosConfirmados(eventos);
     const primeiro = cards.find((card) => Number(card.dataset.fim) > agora);
     cards.forEach((card) => (card.hidden = card !== primeiro));
     if (vazio) vazio.hidden = !!primeiro;
+
+    // Último: o candidato mais recente (já vêm do mais novo pro mais antigo) que já terminou.
+    const ultimos = Array.from(document.querySelectorAll<HTMLElement>("[data-ultimo-candidato]"));
+    const ultimo = ultimos.find((card) => Number(card.dataset.fim) <= agora);
+    ultimos.forEach((card) => (card.hidden = card !== ultimo));
   }
 
   document.addEventListener("astro:page-load", atualizarProximoEvento);
