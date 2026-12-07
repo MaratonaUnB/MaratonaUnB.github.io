@@ -1,8 +1,11 @@
 ---
-title: "IEEExtreme"
+title: IEEExtreme
 date: 2026-10-30
-status: "confirmado"
-tag: ["ieee"]
+endDate: 2026-12-07
+status: realizado
 temPagina: true
-cover: "/eventos/2026/ieeextreme-2026-10-30/cover.png"
+tag:
+  - ieee
+cover: /eventos/2026/ieeextreme-2026-10-30/cover.png
+destaque: false
 ---
